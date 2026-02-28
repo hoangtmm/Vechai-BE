@@ -1,6 +1,70 @@
 @Vechai.Api_HostAddress = http://localhost:5168
+@sellerId = 11111111-1111-1111-1111-111111111111
+@collectorId = 22222222-2222-2222-2222-222222222222
+@listingId = 33333333-3333-3333-3333-333333333333
+@offerId = 44444444-4444-4444-4444-444444444444
 
-GET {{Vechai.Api_HostAddress}}/weatherforecast/
+### Health check
+GET {{Vechai.Api_HostAddress}}/api/health/db
 Accept: application/json
 
-###
+### 1) Seller creates listing
+POST {{Vechai.Api_HostAddress}}/api/listings
+Content-Type: application/json
+
+{
+  "sellerId": "{{sellerId}}",
+  "categoryId": 1,
+  "title": "Can nhua + giay vuon nha",
+  "addressText": "123 Nguyen Trai, Q1, HCM",
+  "estimatedWeightKg": 18.5,
+  "desiredPriceVnd": 250000,
+  "availableFromUtc": "2026-02-12T10:00:00Z",
+  "availableToUtc": "2026-02-12T12:00:00Z",
+  "description": "Do da phan loai so bo",
+  "city": "HCM",
+  "district": "Q1",
+  "ward": "Ben Thanh",
+  "latitude": 10.7721,
+  "longitude": 106.6983,
+  "photoUrls": [
+    "https://example.com/photo-1.jpg",
+    "https://example.com/photo-2.jpg"
+  ]
+}
+
+### 2) Collector submits offer
+POST {{Vechai.Api_HostAddress}}/api/listings/{{listingId}}/offers
+Content-Type: application/json
+
+{
+  "collectorId": "{{collectorId}}",
+  "priceVnd": 230000,
+  "pickupTimeUtc": "2026-02-12T11:00:00Z",
+  "note": "Co mat sau 30 phut"
+}
+
+### 3) Seller accepts one offer
+POST {{Vechai.Api_HostAddress}}/api/listings/{{listingId}}/offers/{{offerId}}/accept
+Content-Type: application/json
+
+{
+  "sellerId": "{{sellerId}}"
+}
+
+### 4) Complete scheduled listing
+POST {{Vechai.Api_HostAddress}}/api/listings/{{listingId}}/complete
+Content-Type: application/json
+
+{
+  "actorId": "{{sellerId}}"
+}
+
+### 5) Cancel listing
+POST {{Vechai.Api_HostAddress}}/api/listings/{{listingId}}/cancel
+Content-Type: application/json
+
+{
+  "actorId": "{{sellerId}}",
+  "reason": "Khach doi lich"
+}

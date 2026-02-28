@@ -28,6 +28,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<price_quote> price_quotes { get; set; }
 
+    public virtual DbSet<refresh_token> refresh_tokens { get; set; }
+
     public virtual DbSet<user> users { get; set; }
 
     public virtual DbSet<user_identity> user_identities { get; set; }
@@ -142,6 +144,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.latitude).HasPrecision(9, 6);
             entity.Property(e => e.longitude).HasPrecision(9, 6);
             entity.Property(e => e.public_code).HasDefaultValueSql("gen_public_code('L'::text)");
+            entity.Property(e => e.status)
+                .HasColumnType("listing_status")
+                .HasDefaultValueSql("'open'::listing_status");
             entity.Property(e => e.updated_at).HasDefaultValueSql("now()");
 
             entity.HasOne(d => d.category).WithMany(p => p.listings)
@@ -184,6 +189,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.id).HasDefaultValueSql("gen_random_uuid()");
             entity.Property(e => e.created_at).HasDefaultValueSql("now()");
             entity.Property(e => e.price_vnd).HasPrecision(14);
+            entity.Property(e => e.status)
+                .HasColumnType("offer_status")
+                .HasDefaultValueSql("'pending'::offer_status");
             entity.Property(e => e.updated_at).HasDefaultValueSql("now()");
 
             entity.HasOne(d => d.collector).WithMany(p => p.offers)
@@ -191,8 +199,8 @@ public partial class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("offers_collector_id_fkey");
 
-            entity.HasOne(d => d.listing).WithOne(p => p.offer)
-                .HasForeignKey<offer>(d => d.listing_id)
+            entity.HasOne(d => d.listing).WithMany(p => p.offers)
+                .HasForeignKey(d => d.listing_id)
                 .HasConstraintName("offers_listing_id_fkey");
         });
 
@@ -214,6 +222,23 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.category_id)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("price_quotes_category_id_fkey");
+        });
+
+        modelBuilder.Entity<refresh_token>(entity =>
+        {
+            entity.HasKey(e => e.id).HasName("refresh_tokens_pkey");
+
+            entity.HasIndex(e => e.token, "uq_refresh_tokens_token").IsUnique();
+
+            entity.HasIndex(e => e.user_id, "idx_refresh_tokens_user");
+
+            entity.Property(e => e.id).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(e => e.created_at).HasDefaultValueSql("now()");
+            entity.Property(e => e.is_revoked).HasDefaultValue(false);
+
+            entity.HasOne(d => d.user).WithMany()
+                .HasForeignKey(d => d.user_id)
+                .HasConstraintName("refresh_tokens_user_id_fkey");
         });
 
         modelBuilder.Entity<user>(entity =>

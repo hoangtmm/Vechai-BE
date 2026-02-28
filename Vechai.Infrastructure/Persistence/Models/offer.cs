@@ -21,6 +21,8 @@ public partial class offer
 
     public DateTime updated_at { get; set; }
 
+    public string status { get; set; } = null!;
+
     public virtual user collector { get; set; } = null!;
 
     public virtual listing listing { get; set; } = null!;

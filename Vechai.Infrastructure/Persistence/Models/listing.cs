@@ -41,11 +41,13 @@ public partial class listing
 
     public DateTime updated_at { get; set; }
 
+    public string status { get; set; } = null!;
+
     public virtual category category { get; set; } = null!;
 
     public virtual ICollection<listing_photo> listing_photos { get; set; } = new List<listing_photo>();
 
-    public virtual offer? offer { get; set; }
+    public virtual ICollection<offer> offers { get; set; } = new List<offer>();
 
     public virtual user seller { get; set; } = null!;
 }

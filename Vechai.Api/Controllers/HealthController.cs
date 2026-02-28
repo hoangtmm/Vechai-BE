@@ -18,7 +18,6 @@ public class HealthController : ControllerBase
     [HttpGet("categories")]
     public async Task<IActionResult> Categories()
     {
-        // đổi tên DbSet theo đúng scaffold của bạn
         var data = await _db.categories.AsNoTracking().ToListAsync();
         return Ok(data);
     }
